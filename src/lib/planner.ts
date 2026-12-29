@@ -3,7 +3,7 @@ export const MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho
 export const WEEKDAYS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 export type Frequency = "daily" | "weekly" | "monthly";
 export type Category = { id: string; name: string; icon: string; description: string; color: string; hidden: boolean; builtin: boolean; order: number };
-export type Task = { id: string; title: string; categoryId: string; date: string; frequency: Frequency; completed: boolean; notes: string; optional: boolean; projectId: string };
+export type Task = { id: string; title: string; categoryId: string; date: string; frequency: Frequency; targetCount: number; completedCount: number; completed: boolean; notes: string; optional: boolean; projectId: string };
 export type PlannerEvent = { id: string; title: string; date: string; time: string; endTime: string; categoryId: string; description: string; location: string; reminder: number; completed: boolean; externalId: string };
 export type Workout = { id: string; date: string; type: string; duration: number; distance: number; notes: string; completed: boolean; optional: boolean };
 export type Book = { id: string; title: string; author: string; subject: string; kind: string; startDate: string; totalPages: number; pagesRead: number; completed: boolean; notes: string };
@@ -94,7 +94,7 @@ export function addRoutines(state: PlannerState, categoryId: string, month: numb
   const additions: Task[] = [];
   templates.forEach(r => {
     const dates = r.frequency === "daily" ? monthDays(month) : r.frequency === "monthly" ? [dateFor(month, 31)] : monthWeeks(month).map(w => w.filter(d => inMonth(d, month)).at(-1)!).filter(Boolean);
-    dates.forEach(date => { if (![...state.tasks, ...additions].some(t => t.categoryId === categoryId && t.title === r.title && t.date === date && t.frequency === r.frequency)) additions.push({ id: uid(), categoryId, title: r.title, date, frequency: r.frequency, completed: false, notes: "", optional: !!r.optional, projectId: "" }); });
+    dates.forEach(date => { if (![...state.tasks, ...additions].some(t => t.categoryId === categoryId && t.title === r.title && t.date === date && t.frequency === r.frequency)) additions.push({ id: uid(), categoryId, title: r.title, date, frequency: r.frequency, targetCount: 1, completedCount: 0, completed: false, notes: "", optional: !!r.optional, projectId: "" }); });
   });
   return { ...state, tasks: [...state.tasks, ...additions] };
 }

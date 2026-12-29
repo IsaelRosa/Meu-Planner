@@ -1,6 +1,6 @@
 # Meu Planner 2027 — Um ano com propósito
 
-Aplicação pessoal completa em português, desenvolvida com Next.js App Router, React, MySQL e Drizzle ORM. O planner inicia **sem atividades, saldos, compromissos, projetos ou outros registros de demonstração**. As categorias e sugestões de rotinas são apenas configurações; os checklists só são criados mediante ação do usuário.
+Aplicação completa em português, desenvolvida com Next.js App Router, React, MySQL, Drizzle ORM e Stripe. A página inicial apresenta o produto e os planos; cada cliente acessa o planner em `/app` por e-mail e senha após ativar uma assinatura. O planner inicia **sem atividades, saldos, compromissos, projetos ou outros registros de demonstração**. As categorias e sugestões de rotinas são apenas configurações; os checklists só são criados mediante ação do usuário.
 
 ## Funcionalidades
 
@@ -21,7 +21,7 @@ Aplicação pessoal completa em português, desenvolvida com Next.js App Router,
 
 ## Persistência e privacidade
 
-A tabela `planner_spaces` armazena um documento JSON validado, uma versão incremental e a data de atualização. Todas as interações com o MySQL passam pelo Drizzle. Cada navegador recebe um identificador aleatório por cookie **HttpOnly**, SameSite Strict e Secure em HTTPS. Um visitante não recebe os registros de outro espaço. O conteúdo das requisições de gravação é validado com Zod e o servidor verifica a origem.
+As tabelas de usuários, sessões, assinaturas e `planner_spaces` são persistidas no MySQL por Drizzle. Cada usuário tem um único planner. Sessões usam token aleatório com hash no banco e cookie **HttpOnly**, SameSite Lax e Secure em HTTPS. O conteúdo das requisições de gravação é validado com Zod e o servidor verifica origem e assinatura ativa.
 
 O salvamento é automático e serializado. A versão incremental impede sobrescrita silenciosa por outra aba. Uma cópia estruturada em `localStorage` permite recuperação de alterações ainda não sincronizadas. Em conflitos, a cópia divergente é preservada para exportação em **Configurações → Dados e privacidade**.
 
@@ -60,7 +60,7 @@ Fotografia: Johan Van Geijl / [Pexels](https://www.pexels.com/photo/landscape-of
 3. Prepare o banco com `npm run db:push`.
 4. Execute `npm run dev` para desenvolvimento.
 
-Não há chaves de APIs externas obrigatórias. Não coloque segredos em variáveis `NEXT_PUBLIC_*`.
+Para pagamentos, configure `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` e `APP_URL`. Não coloque segredos em variáveis `NEXT_PUBLIC_*`.
 
 ## Implantação na Hostinger
 
@@ -69,8 +69,10 @@ Não há chaves de APIs externas obrigatórias. Não coloque segredos em variáv
 3. Configure Node.js 22 ou superior.
 4. Use `npm install` como instalação, `npm run build` como build e `npm start` como inicialização.
 5. Adicione `DATABASE_URL` às variáveis de ambiente no formato `mysql://usuario:senha@host:3306/banco`. Codifique caracteres especiais na URL.
-6. Execute `npm run db:push` uma vez no ambiente de produção para criar ou atualizar a tabela.
-7. Publique e valide `https://seu-dominio/api/health`.
+6. Adicione `APP_URL`, `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET`.
+7. No Stripe, cadastre o webhook `https://seu-dominio/api/stripe/webhook` e ative `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` e `invoice.payment_failed`.
+8. Execute `npm run db:push` uma vez no ambiente de produção para criar as tabelas.
+9. Publique e valide `https://seu-dominio/api/health`.
 
 Não faça commit da senha, da URL real do banco ou de arquivos `.env.local`.
 

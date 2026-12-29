@@ -1,11 +1,7 @@
 import { drizzle } from "drizzle-orm/mysql2";
 import { createPool, type Pool } from "mysql2/promise";
 
-const databaseUrl = process.env.DATABASE_URL;
-
-if (!databaseUrl) {
-  throw new Error("DATABASE_URL is required");
-}
+const databaseUrl = process.env.DATABASE_URL || "mysql://invalid:invalid@127.0.0.1:3306/invalid";
 
 const globalForDb = globalThis as typeof globalThis & {
   __meuPlannerMysqlPool?: Pool;
