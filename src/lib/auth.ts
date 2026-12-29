@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { and, eq, gt } from "drizzle-orm";
 import { cookies } from "next/headers";
-import { db } from "@/db";
+import { db, ensureDatabaseSchema } from "@/db";
 import { sessions, subscriptions, users } from "@/db/schema";
 import { initialState } from "@/lib/planner";
 import { plannerSpaces } from "@/db/schema";
@@ -13,6 +13,7 @@ function tokenHash(token: string) {
 }
 
 export async function currentUser() {
+  await ensureDatabaseSchema();
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (!token) return null;
@@ -26,6 +27,7 @@ export async function currentUser() {
 }
 
 export async function hasActiveSubscription(userId: string) {
+  await ensureDatabaseSchema();
   const [subscription] = await db
     .select()
     .from(subscriptions)
@@ -51,6 +53,7 @@ export async function createSession(userId: string, secure: boolean) {
 }
 
 export async function deleteSession() {
+  await ensureDatabaseSchema();
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (token) {

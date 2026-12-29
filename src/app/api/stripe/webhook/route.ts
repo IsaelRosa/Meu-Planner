@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import Stripe from "stripe";
-import { db } from "@/db";
+import { db, ensureDatabaseSchema } from "@/db";
 import { subscriptions } from "@/db/schema";
 import { stripeClient } from "@/lib/stripe";
 
@@ -35,6 +35,7 @@ async function syncSubscription(subscription: Stripe.Subscription) {
 
 export async function POST(request: Request) {
   try {
+    await ensureDatabaseSchema();
     const signature = request.headers.get("stripe-signature");
     const secret = process.env.STRIPE_WEBHOOK_SECRET;
     if (!signature || !secret) return new Response("Webhook não configurado.", { status: 503 });

@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
+import { ensureDatabaseSchema } from "@/db";
 import { users } from "@/db/schema";
 import { createAccount, createSession, isSecureRequest } from "@/lib/auth";
 import { isPlanKey } from "@/lib/plans";
@@ -16,6 +17,7 @@ const registerSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    await ensureDatabaseSchema();
     const parsed = registerSchema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ error: "Confira seu nome, e-mail, senha (mínimo de 8 caracteres) e plano." }, { status: 400 });
     const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.email, parsed.data.email)).limit(1);

@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
+import { ensureDatabaseSchema } from "@/db";
 import { users } from "@/db/schema";
 import { createSession, isSecureRequest } from "@/lib/auth";
 
@@ -13,6 +14,7 @@ const loginSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    await ensureDatabaseSchema();
     const parsed = loginSchema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ error: "Informe um e-mail e senha válidos." }, { status: 400 });
     const [user] = await db.select().from(users).where(eq(users.email, parsed.data.email)).limit(1);
