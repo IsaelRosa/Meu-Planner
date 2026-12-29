@@ -21,7 +21,8 @@ export async function POST(request: Request) {
     const valid = user && await compare(parsed.data.password, user.passwordHash);
     if (!valid) return NextResponse.json({ error: "E-mail ou senha incorretos." }, { status: 401 });
     await createSession(user.id, isSecureRequest(request));
-    return NextResponse.json({ ok: true });
+    const admin = user.email.toLowerCase() === process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    return NextResponse.json({ ok: true, admin });
   } catch (error) {
     console.error("Login failed", error);
     return NextResponse.json({ error: "Não foi possível entrar agora." }, { status: 503 });

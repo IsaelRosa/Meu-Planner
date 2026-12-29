@@ -28,6 +28,7 @@ export function AuthScreen({ mode }: { mode: "login" | "register" }) {
     });
     const result = await response.json();
     if (!response.ok) { setError(result.error || "Não foi possível continuar."); setLoading(false); return; }
+    if (result.admin) { router.push("/admin"); return; }
     if (register) {
       const checkout = await fetch("/api/billing/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan }) });
       const payment = await checkout.json();

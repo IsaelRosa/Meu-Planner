@@ -24,7 +24,8 @@ export async function POST(request: Request) {
     if (existing) return NextResponse.json({ error: "Já existe uma conta com este e-mail." }, { status: 409 });
     const userId = await createAccount(parsed.data.name, parsed.data.email, await hash(parsed.data.password, 12));
     await createSession(userId, isSecureRequest(request));
-    return NextResponse.json({ ok: true, plan: parsed.data.plan }, { status: 201 });
+    const admin = parsed.data.email === process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    return NextResponse.json({ ok: true, plan: parsed.data.plan, admin }, { status: 201 });
   } catch (error) {
     console.error("Registration failed", error);
     return NextResponse.json({ error: "Não foi possível criar sua conta." }, { status: 503 });
