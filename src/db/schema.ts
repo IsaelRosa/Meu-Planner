@@ -31,6 +31,18 @@ export const subscriptions = mysqlTable("subscriptions", {
   uniqueIndex("subscriptions_user_id_unique").on(table.userId),
 ]);
 
+export const paymentRequests = mysqlTable("payment_requests", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  userId: varchar("user_id", { length: 36 }).notNull().references(() => users.id, { onDelete: "cascade" }),
+  plan: varchar("plan", { length: 20 }).notNull(),
+  amount: int("amount").notNull(),
+  pixPayload: varchar("pix_payload", { length: 1000 }).notNull(),
+  status: varchar("status", { length: 20 }).notNull().default("pending"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  reviewedAt: timestamp("reviewed_at"),
+  reviewedBy: varchar("reviewed_by", { length: 255 }),
+});
+
 export const plannerSpaces = mysqlTable("planner_spaces", {
   id: varchar("id", { length: 36 }).primaryKey(),
   userId: varchar("user_id", { length: 36 }).notNull().references(() => users.id, { onDelete: "cascade" }),

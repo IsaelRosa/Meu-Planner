@@ -3,6 +3,10 @@ import { z } from "zod";
 import { currentUser } from "@/lib/auth";
 import { PLANS, isPlanKey } from "@/lib/plans";
 import { stripeClient } from "@/lib/stripe";
+import { db, ensureDatabaseSchema } from "@/db";
+import { paymentRequests } from "@/db/schema";
+import { randomUUID } from "node:crypto";
+import { createPixPayload } from "@/lib/pix";
 
 const checkoutSchema = z.object({ plan: z.string().refine(isPlanKey) });
 
@@ -13,6 +17,19 @@ export async function POST(request: Request) {
     const parsed = checkoutSchema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ error: "Plano inválido." }, { status: 400 });
     const plan = PLANS[parsed.data.plan];
+    if (!process.env.STRIPE_SECRET_KEY) {
+      await ensureDatabaseSchema();
+      const id = randomUUID();
+      const pixPayload = createPixPayload(plan.amount, id);
+      await db.insert(paymentRequests).values({
+        id,
+        userId: user.id,
+        plan: parsed.data.plan,
+        amount: plan.amount,
+        pixPayload,
+      });
+      return NextResponse.json({ url: `/pagamento/pix/${id}`, method: "pix" });
+    }
     const requestUrl = new URL(request.url);
     const origin = process.env.APP_URL || `${requestUrl.protocol}//${requestUrl.host}`;
     const session = await stripeClient().checkout.sessions.create({

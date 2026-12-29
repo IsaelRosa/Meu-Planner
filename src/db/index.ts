@@ -64,6 +64,21 @@ export function ensureDatabaseSchema() {
           updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
         )
       `));
+      await db.execute(sql.raw(`
+        CREATE TABLE IF NOT EXISTS payment_requests (
+          id varchar(36) PRIMARY KEY,
+          user_id varchar(36) NOT NULL,
+          plan varchar(20) NOT NULL,
+          amount int NOT NULL,
+          pix_payload varchar(1000) NOT NULL,
+          status varchar(20) NOT NULL DEFAULT 'pending',
+          created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          reviewed_at timestamp NULL,
+          reviewed_by varchar(255) NULL,
+          INDEX payment_requests_user_id_idx (user_id),
+          CONSTRAINT payment_requests_user_id_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+      `));
       const [columns] = await pool.query<RowDataPacket[]>(`
         SELECT COLUMN_NAME
         FROM INFORMATION_SCHEMA.COLUMNS

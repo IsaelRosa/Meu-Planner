@@ -60,7 +60,7 @@ Fotografia: Johan Van Geijl / [Pexels](https://www.pexels.com/photo/landscape-of
 3. Prepare o banco com `npm run db:push`.
 4. Execute `npm run dev` para desenvolvimento.
 
-Para pagamentos, configure `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` e `APP_URL`. Não coloque segredos em variáveis `NEXT_PUBLIC_*`.
+Por padrão, os pagamentos usam Pix manual. Configure `PIX_KEY`, `PIX_MERCHANT_NAME`, `PIX_MERCHANT_CITY` e `ADMIN_EMAIL`. O administrador acessa `/admin`, confere a transferência e aprova a assinatura. Stripe continua disponível quando `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` e `APP_URL` são configurados. Não coloque segredos em variáveis `NEXT_PUBLIC_*`.
 
 ## Implantação na Hostinger
 
@@ -69,8 +69,8 @@ Para pagamentos, configure `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` e `APP_U
 3. Configure Node.js 22 ou superior.
 4. Use `npm install` como instalação, `npm run build` como build e `npm start` como inicialização.
 5. Adicione `DATABASE_URL` às variáveis de ambiente no formato `mysql://usuario:senha@host:3306/banco`. Codifique caracteres especiais na URL.
-6. Adicione `APP_URL`, `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET`.
-7. No Stripe, cadastre o webhook `https://seu-dominio/api/stripe/webhook` e ative `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` e `invoice.payment_failed`.
+6. Para Pix manual, adicione `PIX_KEY=+5535988239703`, `PIX_MERCHANT_NAME`, `PIX_MERCHANT_CITY` e `ADMIN_EMAIL`.
+7. Opcionalmente, para Stripe, adicione `APP_URL`, `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET`; cadastre o webhook `https://seu-dominio/api/stripe/webhook` com `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` e `invoice.payment_failed`.
 8. Execute `npm run db:push` uma vez no ambiente de produção para criar as tabelas.
 9. Publique e valide `https://seu-dominio/api/health`.
 
