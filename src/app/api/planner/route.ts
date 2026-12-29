@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { plannerSpaces } from "@/db/schema";
 import { initialState } from "@/lib/planner";
@@ -17,7 +17,10 @@ export async function GET(request: NextRequest) {
     let row = existing[0];
     if (!row) {
       id = randomUUID();
-      [row] = await db.insert(plannerSpaces).values({ id, document: initialState() }).returning();
+      const document = initialState();
+      const updatedAt = new Date();
+      await db.insert(plannerSpaces).values({ id, document, updatedAt });
+      row = { id, document, updatedAt, version: 0 };
     }
     const response = NextResponse.json({ document: row.document, version: row.version, workspaceId: row.id, updatedAt: row.updatedAt }, { headers });
     response.cookies.set(COOKIE, row.id, { httpOnly: true, sameSite: "strict", secure: request.nextUrl.protocol === "https:" || request.headers.get("x-forwarded-proto")?.split(",")[0].trim() === "https", path: "/", maxAge: 60 * 60 * 24 * 365 * 3 });
@@ -39,8 +42,11 @@ export async function PUT(request: NextRequest) {
     if (raw.length > 15_000_000) return NextResponse.json({ error: "Arquivo muito grande." }, { status: 413 });
     const parsed = z.object({ version: z.number().int().nonnegative(), document: plannerSchema }).safeParse(JSON.parse(raw));
     if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || "Dados inválidos." }, { status: 400 });
-    const [saved] = await db.update(plannerSpaces).set({ document: parsed.data.document, version: sql`${plannerSpaces.version} + 1`, updatedAt: new Date() }).where(and(eq(plannerSpaces.id, id!), eq(plannerSpaces.version, parsed.data.version))).returning({ version: plannerSpaces.version, updatedAt: plannerSpaces.updatedAt });
-    if (!saved) return NextResponse.json({ error: "Seu planner mudou em outra aba. Exporte um backup local e recarregue antes de continuar." }, { status: 409 });
+    const version = parsed.data.version + 1;
+    const updatedAt = new Date();
+    const [result] = await db.update(plannerSpaces).set({ document: parsed.data.document, version, updatedAt }).where(and(eq(plannerSpaces.id, id!), eq(plannerSpaces.version, parsed.data.version)));
+    if (result.affectedRows !== 1) return NextResponse.json({ error: "Seu planner mudou em outra aba. Exporte um backup local e recarregue antes de continuar." }, { status: 409 });
+    const saved = { version, updatedAt };
     return NextResponse.json(saved, { headers });
   } catch (error) {
     console.error("Planner save failed", error);

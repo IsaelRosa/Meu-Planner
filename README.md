@@ -1,6 +1,6 @@
 # Meu Planner 2027 — Um ano com propósito
 
-Aplicação pessoal completa em português, desenvolvida com Next.js App Router, React, PostgreSQL e Drizzle ORM. O planner inicia **sem atividades, saldos, compromissos, projetos ou outros registros de demonstração**. As categorias e sugestões de rotinas são apenas configurações; os checklists só são criados mediante ação do usuário.
+Aplicação pessoal completa em português, desenvolvida com Next.js App Router, React, MySQL e Drizzle ORM. O planner inicia **sem atividades, saldos, compromissos, projetos ou outros registros de demonstração**. As categorias e sugestões de rotinas são apenas configurações; os checklists só são criados mediante ação do usuário.
 
 ## Funcionalidades
 
@@ -21,7 +21,7 @@ Aplicação pessoal completa em português, desenvolvida com Next.js App Router,
 
 ## Persistência e privacidade
 
-A tabela `planner_spaces` armazena um documento JSONB validado, uma versão incremental e a data de atualização. Todas as interações com o PostgreSQL passam pelo Drizzle. Cada navegador recebe um identificador aleatório por cookie **HttpOnly**, SameSite Strict e Secure em HTTPS. Um visitante não recebe os registros de outro espaço. O conteúdo das requisições de gravação é validado com Zod e o servidor verifica a origem.
+A tabela `planner_spaces` armazena um documento JSON validado, uma versão incremental e a data de atualização. Todas as interações com o MySQL passam pelo Drizzle. Cada navegador recebe um identificador aleatório por cookie **HttpOnly**, SameSite Strict e Secure em HTTPS. Um visitante não recebe os registros de outro espaço. O conteúdo das requisições de gravação é validado com Zod e o servidor verifica a origem.
 
 O salvamento é automático e serializado. A versão incremental impede sobrescrita silenciosa por outra aba. Uma cópia estruturada em `localStorage` permite recuperação de alterações ainda não sincronizadas. Em conflitos, a cópia divergente é preservada para exportação em **Configurações → Dados e privacidade**.
 
@@ -56,11 +56,23 @@ Fotografia: Johan Van Geijl / [Pexels](https://www.pexels.com/photo/landscape-of
 ## Desenvolvimento
 
 1. Instale as dependências com `npm install`.
-2. Configure `DATABASE_URL` no ambiente com uma conexão PostgreSQL.
-3. Prepare o banco com `npx drizzle-kit push`.
+2. Copie `.env.example` para `.env.local` e configure `DATABASE_URL` com a conexão MySQL.
+3. Prepare o banco com `npm run db:push`.
 4. Execute `npm run dev` para desenvolvimento.
 
 Não há chaves de APIs externas obrigatórias. Não coloque segredos em variáveis `NEXT_PUBLIC_*`.
+
+## Implantação na Hostinger
+
+1. Em **hPanel > Bancos de Dados > MySQL**, crie ou selecione um banco e um usuário com acesso a ele.
+2. Em **Web Apps**, crie uma aplicação Node.js e conecte o repositório GitHub.
+3. Configure Node.js 22 ou superior.
+4. Use `npm install` como instalação, `npm run build` como build e `npm start` como inicialização.
+5. Adicione `DATABASE_URL` às variáveis de ambiente no formato `mysql://usuario:senha@host:3306/banco`. Codifique caracteres especiais na URL.
+6. Execute `npm run db:push` uma vez no ambiente de produção para criar ou atualizar a tabela.
+7. Publique e valide `https://seu-dominio/api/health`.
+
+Não faça commit da senha, da URL real do banco ou de arquivos `.env.local`.
 
 ## Organização
 
@@ -96,4 +108,4 @@ Validações de produção:
 - `npx next typegen`
 - `npm exec tsc -- --noEmit --pretty false`
 - `npm run build`
-- Verificação de `/api/health` com PostgreSQL disponível.
+- Verificação de `/api/health` com MySQL disponível.
